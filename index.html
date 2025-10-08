@@ -1,0 +1,276 @@
+<script type="text/javascript">
+        var gk_isXlsx = false;
+        var gk_xlsxFileLookup = {};
+        var gk_fileData = {};
+        function filledCell(cell) {
+          return cell !== '' && cell != null;
+        }
+        function loadFileData(filename) {
+        if (gk_isXlsx && gk_xlsxFileLookup[filename]) {
+            try {
+                var workbook = XLSX.read(gk_fileData[filename], { type: 'base64' });
+                var firstSheetName = workbook.SheetNames[0];
+                var worksheet = workbook.Sheets[firstSheetName];
+
+                // Convert sheet to JSON to filter blank rows
+                var jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, blankrows: false, defval: '' });
+                // Filter out blank rows (rows where all cells are empty, null, or undefined)
+                var filteredData = jsonData.filter(row => row.some(filledCell));
+
+                // Heuristic to find the header row by ignoring rows with fewer filled cells than the next row
+                var headerRowIndex = filteredData.findIndex((row, index) =>
+                  row.filter(filledCell).length >= filteredData[index + 1]?.filter(filledCell).length
+                );
+                // Fallback
+                if (headerRowIndex === -1 || headerRowIndex > 25) {
+                  headerRowIndex = 0;
+                }
+
+                // Convert filtered JSON back to CSV
+                var csv = XLSX.utils.aoa_to_sheet(filteredData.slice(headerRowIndex)); // Create a new sheet from filtered array of arrays
+                csv = XLSX.utils.sheet_to_csv(csv, { header: 1 });
+                return csv;
+            } catch (e) {
+                console.error(e);
+                return "";
+            }
+        }
+        return gk_fileData[filename] || "";
+        }
+        </script><!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ML COSMÉTICOS & CIA</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 font-sans">
+    <!-- Navegação -->
+    <nav class="bg-purple-600 text-white p-4 sticky top-0 z-10">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-2xl font-bold">ML COSMÉTICOS & CIA</h1>
+            <ul class="flex space-x-6">
+                <li><a href="#home" class="hover:text-purple-200">Home</a></li>
+                <li><a href="#produtos" class="hover:text-purple-200">Produtos</a></li>
+                <li><a href="#contato" class="hover:text-purple-200">Contato</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Seção Principal -->
+    <section id="home" class="bg-white py-20">
+        <div class="container mx-auto text-center">
+            <h2 class="text-4xl font-bold mb-4">Bem-vindos à ML Cosméticos & Cia!</h2>
+            <p class="text-lg text-gray-600 mb-8 max-w-2xl mx-auto">Aqui, cada produto e cada cuidado são pensados para realçar sua beleza e valorizar o melhor de você. Beleza, tratamento e confiança em um só lugar.</p>
+            <a href="#produtos" class="bg-purple-600 text-white px-6 py-3 rounded-lg hover:bg-purple-700 transition">Ver Produtos</a>
+        </div>
+    </section>
+
+    <!-- Seção Produtos -->
+    <section id="produtos" class="bg-gray-200 py-20">
+        <div class="container mx-auto">
+            <h2 class="text-3xl font-bold text-center mb-8">Produtos em Destaque</h2>
+            <!-- Filtros por Categoria -->
+            <div class="mb-6 text-center">
+                <button class="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition mr-2" data-category="all">Todos</button>
+                <button class="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition mr-2" data-category="tratamento">Tratamento</button>
+                <button class="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition mr-2" data-category="perfume">Perfume</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6" id="productGrid">
+                <!-- Produto 1: Óleo Reparador 12 Óleos -->
+                <div class="bg-white rounded-lg shadow-lg p-6 text-center category-tratamento" data-category="tratamento">
+                    <img src="https://via.placeholder.com/150" alt="Óleo Reparador 12 Óleos" class="mx-auto mb-4" data-custom-image="true" data-image-url="https://example.com/12-oleos-image.jpg">
+                    <h3 class="text-xl font-semibold">Óleo Reparador 12 Óleos</h3>
+                    <p class="text-gray-600 mb-4">Nutrição intensa com 12 óleos naturais, ideal para reparação e brilho.</p>
+                    <p class="text-lg font-bold text-purple-600">R$ 45,90</p>
+                    <button class="mt-4 bg-purple-600 text-white px-4 py-2 rounded hover:bg-purple-700 transition add-to-cart">Adicionar ao Carrinho</button>
+                </div>
+                <!-- Produto 2: Máscara Reconstrutora -->
+                <div class="bg-white rounded-lg shadow-lg p-6 text-center category-tratamento" data-category="tratamento">
+                    <img src="https://via.placeholder.com/150" alt="Máscara Reconstrutora" class="mx-auto mb-4">
+                    <h3 class="text-xl font-semibold">Máscara Reconstrutora</h3>
+                    <p class="text-gray-600 mb-4">Repara danos e fortalece fios com queratina.</p>
+                    <p class="text-lg font-bold text-purple-600">R$ 49,90</p>
+                    <button class="mt-4 bg-purple-600 text-white px-4 py-2 rounded hover:bg-purple-700 transition add-to-cart">Adicionar ao Carrinho</button>
+                </div>
+                <!-- Produto 3: Óleo Capilar -->
+                <div class="bg-white rounded-lg shadow-lg p-6 text-center category-tratamento" data-category="tratamento">
+                    <img src="https://via.placeholder.com/150" alt="Óleo Capilar" class="mx-auto mb-4">
+                    <h3 class="text-xl font-semibold">Óleo Capilar</h3>
+                    <p class="text-gray-600 mb-4">Nutre e dá brilho com óleos naturais.</p>
+                    <p class="text-lg font-bold text-purple-600">R$ 29,90</p>
+                    <button class="mt-4 bg-purple-600 text-white px-4 py-2 rounded hover:bg-purple-700 transition add-to-cart">Adicionar ao Carrinho</button>
+                </div>
+                <!-- Produto 4: Shampoo Anticaspa -->
+                <div class="bg-white rounded-lg shadow-lg p-6 text-center category-tratamento" data-category="tratamento">
+                    <img src="https://via.placeholder.com/150" alt="Shampoo Anticaspa" class="mx-auto mb-4">
+                    <h3 class="text-xl font-semibold">Shampoo Anticaspa</h3>
+                    <p class="text-gray-600 mb-4">Controle de caspa com ação refrescante e purificante.</p>
+                    <p class="text-lg font-bold text-purple-600">R$ 35,90</p>
+                    <button class="mt-4 bg-purple-600 text-white px-4 py-2 rounded hover:bg-purple-700 transition add-to-cart">Adicionar ao Carrinho</button>
+                </div>
+                <!-- Produto 5: Condicionador Hidratante -->
+                <div class="bg-white rounded-lg shadow-lg p-6 text-center category-tratamento" data-category="tratamento">
+                    <img src="https://via.placeholder.com/150" alt="Condicionador Hidratante" class="mx-auto mb-4">
+                    <h3 class="text-xl font-semibold">Condicionador Hidratante</h3>
+                    <p class="text-gray-600 mb-4">Hidratação leve para cabelos macios e sedosos.</p>
+                    <p class="text-lg font-bold text-purple-600">R$ 32,90</p>
+                    <button class="mt-4 bg-purple-600 text-white px-4 py-2 rounded hover:bg-purple-700 transition add-to-cart">Adicionar ao Carrinho</button>
+                </div>
+                <!-- Produto 6: Sérum Antifrizz -->
+                <div class="bg-white rounded-lg shadow-lg p-6 text-center category-tratamento" data-category="tratamento">
+                    <img src="https://via.placeholder.com/150" alt="Sérum Antifrizz" class="mx-auto mb-4">
+                    <h3 class="text-xl font-semibold">Sérum Antifrizz</h3>
+                    <p class="text-gray-600 mb-4">Controle de frizz com acabamento brilhante.</p>
+                    <p class="text-lg font-bold text-purple-600">R$ 39,90</p>
+                    <button class="mt-4 bg-purple-600 text-white px-4 py-2 rounded hover:bg-purple-700 transition add-to-cart">Adicionar ao Carrinho</button>
+                </div>
+                <!-- Produto 7: Perfume 303 For Woman -->
+                <div class="bg-white rounded-lg shadow-lg p-6 text-center category-perfume" data-category="perfume">
+                    <img src="https://via.placeholder.com/150" alt="Perfume 303 For Woman" class="mx-auto mb-4" data-custom-image="true" data-image-url="https://example.com/303-for-woman.jpg">
+                    <h3 class="text-xl font-semibold">Perfume 303 For Woman</h3>
+                    <p class="text-gray-600 mb-4">Fragrância feminina com notas de flor de laranjeira, bergamota e sândalo.</p>
+                    <p class="text-lg font-bold text-purple-600">R$ 59,90</p>
+                    <button class="mt-4 bg-purple-600 text-white px-4 py-2 rounded hover:bg-purple-700 transition add-to-cart">Adicionar ao Carrinho</button>
+                </div>
+                <!-- Produto 8: Perfume Docurinha -->
+                <div class="bg-white rounded-lg shadow-lg p-6 text-center category-perfume" data-category="perfume">
+                    <img src="https://via.placeholder.com/150" alt="Perfume Docurinha" class="mx-auto mb-4" data-custom-image="true" data-image-url="https://example.com/docurinha.jpg">
+                    <h3 class="text-xl font-semibold">Perfume Docurinha</h3>
+                    <p class="text-gray-600 mb-4">Aroma doce e refrescante com blueberry, jasmim e musk branco.</p>
+                    <p class="text-lg font-bold text-purple-600">R$ 55,90</p>
+                    <button class="mt-4 bg-purple-600 text-white px-4 py-2 rounded hover:bg-purple-700 transition add-to-cart">Adicionar ao Carrinho</button>
+                </div>
+                <!-- Produto 9: Perfume Fantastica -->
+                <div class="bg-white rounded-lg shadow-lg p-6 text-center category-perfume" data-category="perfume">
+                    <img src="https://via.placeholder.com/150" alt="Perfume Fantastica" class="mx-auto mb-4" data-custom-image="true" data-image-url="https://example.com/fantastica.jpg">
+                    <h3 class="text-xl font-semibold">Perfume Fantastica</h3>
+                    <p class="text-gray-600 mb-4">Fragrância vibrante com kiwi, chocolate branco e notas amadeiradas.</p>
+                    <p class="text-lg font-bold text-purple-600">R$ 62,90</p>
+                    <button class="mt-4 bg-purple-600 text-white px-4 py-2 rounded hover:bg-purple-700 transition add-to-cart">Adicionar ao Carrinho</button>
+                </div>
+                <!-- Produto 10: Perfume Famma -->
+                <div class="bg-white rounded-lg shadow-lg p-6 text-center category-perfume" data-category="perfume">
+                    <img src="https://via.placeholder.com/150" alt="Perfume Famma" class="mx-auto mb-4" data-custom-image="true" data-image-url="https://example.com/famma.jpg">
+                    <h3 class="text-xl font-semibold">Perfume Famma</h3>
+                    <p class="text-gray-600 mb-4">Aroma tropical com manga, jasmim e baunilha.</p>
+                    <p class="text-lg font-bold text-purple-600">R$ 58,90</p>
+                    <button class="mt-4 bg-purple-600 text-white px-4 py-2 rounded hover:bg-purple-700 transition add-to-cart">Adicionar ao Carrinho</button>
+                </div>
+                <!-- Produto 11: Perfume Cinderela -->
+                <div class="bg-white rounded-lg shadow-lg p-6 text-center category-perfume" data-category="perfume">
+                    <img src="https://via.placeholder.com/150" alt="Perfume Cinderela" class="mx-auto mb-4" data-custom-image="true" data-image-url="https://example.com/cinderela.jpg">
+                    <h3 class="text-xl font-semibold">Perfume Cinderela</h3>
+                    <p class="text-gray-600 mb-4">Fragrância romântica com laranja sanguínea, gardênia e patchouli.</p>
+                    <p class="text-lg font-bold text-purple-600">R$ 60,90</p>
+                    <button class="mt-4 bg-purple-600 text-white px-4 py-2 rounded hover:bg-purple-700 transition add-to-cart">Adicionar ao Carrinho</button>
+                </div>
+                <!-- Produto 12: Perfume Alem -->
+                <div class="bg-white rounded-lg shadow-lg p-6 text-center category-perfume" data-category="perfume">
+                    <img src="https://via.placeholder.com/150" alt="Perfume Alem" class="mx-auto mb-4" data-custom-image="true" data-image-url="https://example.com/alem.jpg">
+                    <h3 class="text-xl font-semibold">Perfume Alem</h3>
+                    <p class="text-gray-600 mb-4">Elegante com bergamota, flores brancas e âmbar branco.</p>
+                    <p class="text-lg font-bold text-purple-600">R$ 64,90</p>
+                    <button class="mt-4 bg-purple-600 text-white px-4 py-2 rounded hover:bg-purple-700 transition add-to-cart">Adicionar ao Carrinho</button>
+                </div>
+                <!-- Produto 13: Perfume VG Sexy -->
+                <div class="bg-white rounded-lg shadow-lg p-6 text-center category-perfume" data-category="perfume">
+                    <img src="https://via.placeholder.com/150" alt="Perfume VG Sexy" class="mx-auto mb-4" data-custom-image="true" data-image-url="https://example.com/vg-sexy.jpg">
+                    <h3 class="text-xl font-semibold">Perfume VG Sexy</h3>
+                    <p class="text-gray-600 mb-4">Sedutor com pimenta rosa, gardênia e baunilha.</p>
+                    <p class="text-lg font-bold text-purple-600">R$ 67,90</p>
+                    <button class="mt-4 bg-purple-600 text-white px-4 py-2 rounded hover:bg-purple-700 transition add-to-cart">Adicionar ao Carrinho</button>
+                </div>
+                <!-- Produto 14: Perfume Grecia -->
+                <div class="bg-white rounded-lg shadow-lg p-6 text-center category-perfume" data-category="perfume">
+                    <img src="https://via.placeholder.com/150" alt="Perfume Grecia" class="mx-auto mb-4" data-custom-image="true" data-image-url="https://example.com/grecia.jpg">
+                    <h3 class="text-xl font-semibold">Perfume Grecia</h3>
+                    <p class="text-gray-600 mb-4">Mediterrâneo com jasmim aquático, baunilha e sândalo.</p>
+                    <p class="text-lg font-bold text-purple-600">R$ 61,90</p>
+                    <button class="mt-4 bg-purple-600 text-white px-4 py-2 rounded hover:bg-purple-700 transition add-to-cart">Adicionar ao Carrinho</button>
+                </div>
+                <!-- Produto 15: Perfume Vip Girl Vip -->
+                <div class="bg-white rounded-lg shadow-lg p-6 text-center category-perfume" data-category="perfume">
+                    <img src="https://via.placeholder.com/150" alt="Perfume Vip Girl Vip" class="mx-auto mb-4" data-custom-image="true" data-image-url="https://example.com/vip-girl-vip.jpg">
+                    <h3 class="text-xl font-semibold">Perfume Vip Girl Vip</h3>
+                    <p class="text-gray-600 mb-4">Luxuoso com champagne rosé, rosa e musk branco.</p>
+                    <p class="text-lg font-bold text-purple-600">R$ 69,90</p>
+                    <button class="mt-4 bg-purple-600 text-white px-4 py-2 rounded hover:bg-purple-700 transition add-to-cart">Adicionar ao Carrinho</button>
+                </div>
+                <!-- Produto 16: Perfume Madame Vi -->
+                <div class="bg-white rounded-lg shadow-lg p-6 text-center category-perfume" data-category="perfume">
+                    <img src="https://via.placeholder.com/150" alt="Perfume Madame Vi" class="mx-auto mb-4" data-custom-image="true" data-image-url="https://example.com/madame-vi.jpg">
+                    <h3 class="text-xl font-semibold">Perfume Madame Vi</h3>
+                    <p class="text-gray-600 mb-4">Sofisticado com bergamota, rosa turca e baunilha.</p>
+                    <p class="text-lg font-bold text-purple-600">R$ 63,90</p>
+                    <button class="mt-4 bg-purple-600 text-white px-4 py-2 rounded hover:bg-purple-700 transition add-to-cart">Adicionar ao Carrinho</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Seção Contato -->
+    <section id="contato" class="bg-white py-20">
+        <div class="container mx-auto text-center">
+            <h2 class="text-3xl font-bold mb-4">Fale Conosco</h2>
+            <p class="text-lg text-gray-600 mb-8">Dúvidas ou sugestões? Entre em contato com nossa equipe!</p>
+            <form class="max-w-lg mx-auto">
+                <input type="text" placeholder="Nome" class="w-full p-3 mb-4 border rounded-lg">
+                <input type="email" placeholder="E-mail" class="w-full p-3 mb-4 border rounded-lg">
+                <textarea placeholder="Mensagem" class="w-full p-3 mb-4 border rounded-lg h-32"></textarea>
+                <button type="submit" class="bg-purple-600 text-white px-6 py-3 rounded-lg hover:bg-purple-700 transition">Enviar</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- Rodapé -->
+    <footer class="bg-purple-600 text-white py-4">
+        <div class="container mx-auto text-center">
+            <p>&copy; 2025 ML COSMÉTICOS & CIA. Todos os direitos reservados.</p>
+            <div class="flex justify-center space-x-4 mt-2">
+                <a href="#" class="hover:text-purple-200">Instagram</a>
+                <a href="#" class="hover:text-purple-200">Facebook</a>
+                <a href="#" class="hover:text-purple-200">WhatsApp</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Interação para adicionar ao carrinho
+        document.querySelectorAll('.add-to-cart').forEach(button => {
+            button.addEventListener('click', () => {
+                alert('Produto adicionado ao carrinho!');
+            });
+        });
+
+        // Substituir imagem placeholder pela imagem customizada
+        document.querySelectorAll('[data-custom-image]').forEach(img => {
+            img.src = img.getAttribute('data-image-url');
+        });
+
+        // Filtro de produtos por categoria com destaque visual
+        document.querySelectorAll('[data-category]').forEach(button => {
+            button.addEventListener('click', () => {
+                const category = button.getAttribute('data-category');
+                const products = document.querySelectorAll('#productGrid > div');
+                const activeButton = document.querySelector('[data-category].bg-purple-700');
+                if (activeButton) activeButton.classList.remove('bg-purple-700', 'text-white');
+                button.classList.add('bg-purple-700', 'text-white');
+
+                products.forEach(product => {
+                    const productCategory = product.getAttribute('data-category');
+                    if (category === 'all' || productCategory === category) {
+                        product.style.display = 'block';
+                    } else {
+                        product.style.display = 'none';
+                    }
+                });
+            });
+        });
+
+        // Aplicar filtro inicial para "Todos"
+        document.querySelector('[data-category="all"]').click();
+    </script>
+</body>
+</html>
