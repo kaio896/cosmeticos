@@ -1,0 +1,1045 @@
+<script type="text/javascript">
+        var gk_isXlsx = false;
+        var gk_xlsxFileLookup = {};
+        var gk_fileData = {};
+        function filledCell(cell) {
+          return cell !== '' && cell != null;
+        }
+        function loadFileData(filename) {
+        if (gk_isXlsx && gk_xlsxFileLookup[filename]) {
+            try {
+                var workbook = XLSX.read(gk_fileData[filename], { type: 'base64' });
+                var firstSheetName = workbook.SheetNames[0];
+                var worksheet = workbook.Sheets[firstSheetName];
+
+                // Convert sheet to JSON to filter blank rows
+                var jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, blankrows: false, defval: '' });
+                // Filter out blank rows (rows where all cells are empty, null, or undefined)
+                var filteredData = jsonData.filter(row => row.some(filledCell));
+
+                // Heuristic to find the header row by ignoring rows with fewer filled cells than the next row
+                var headerRowIndex = filteredData.findIndex((row, index) =>
+                  row.filter(filledCell).length >= filteredData[index + 1]?.filter(filledCell).length
+                );
+                // Fallback
+                if (headerRowIndex === -1 || headerRowIndex > 25) {
+                  headerRowIndex = 0;
+                }
+
+                // Convert filtered JSON back to CSV
+                var csv = XLSX.utils.aoa_to_sheet(filteredData.slice(headerRowIndex)); // Create a new sheet from filtered array of arrays
+                csv = XLSX.utils.sheet_to_csv(csv, { header: 1 });
+                return csv;
+            } catch (e) {
+                console.error(e);
+                return "";
+            }
+        }
+        return gk_fileData[filename] || "";
+        }
+        </script><!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cosméticos & Cia - Beleza Premium</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Open+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --blush-pink: #FFF5F5;
+            --gold: #D4AF37;
+            --ice-white: #F8FAFC;
+            --black: #1A1A1A;
+            --rose-gold: linear-gradient(45deg, #FFF5F5, #D4AF37);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Open Sans', sans-serif;
+            line-height: 1.6;
+            color: var(--black);
+            background: var(--ice-white);
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3 {
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* Loading Animation */
+        .loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--ice-white);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.5s ease;
+        }
+
+        .loader-content {
+            text-align: center;
+        }
+
+        .loader i {
+            font-size: 3rem;
+            color: var(--gold);
+            animation: spin 1s linear infinite;
+        }
+
+        .loader p {
+            margin-top: 1rem;
+            font-size: 1.2rem;
+            color: var(--black);
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Header */
+        .header {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .nav-brand a {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            color: var(--gold);
+            text-decoration: none;
+        }
+
+        .nav-menu {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        .nav-menu a {
+            text-decoration: none;
+            color: var(--black);
+            font-weight: 600;
+            transition: color 0.3s ease;
+        }
+
+        .nav-menu a:hover {
+            color: var(--gold);
+        }
+
+        .hamburger {
+            display: none;
+            flex-direction: column;
+            cursor: pointer;
+        }
+
+        .hamburger span {
+            width: 25px;
+            height: 3px;
+            background: var(--black);
+            margin: 3px 0;
+            transition: 0.3s;
+        }
+
+        /* Hero */
+        .hero {
+            height: 100vh;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-slider {
+            position: relative;
+            height: 100%;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transition: opacity 1s ease;
+        }
+
+        .slide.active {
+            opacity: 1;
+        }
+
+        .hero-bg {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: grayscale(20%);
+        }
+
+        .hero-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--rose-gold);
+            opacity: 0.3;
+        }
+
+        .hero-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            color: var(--ice-white);
+            z-index: 2;
+        }
+
+        .hero-title {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .hero-subtitle {
+            font-size: 1.5rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+        }
+
+        .cta-btn {
+            display: inline-block;
+            padding: 1rem 2rem;
+            background: var(--gold);
+            color: var(--black);
+            text-decoration: none;
+            font-weight: 600;
+            border-radius: 50px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .cta-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(212, 175, 55, 0.4);
+        }
+
+        .slider-dots {
+            position: absolute;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 0.5rem;
+            z-index: 2;
+        }
+
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.5);
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .dot.active {
+            background: var(--gold);
+        }
+
+        /* Sections */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .section-title {
+            font-size: 3rem;
+            text-align: center;
+            margin-bottom: 4rem;
+            color: var(--black);
+        }
+
+        .collections, .benefits, .catalog {
+            padding: 5rem 0;
+        }
+
+        .collections-grid, .benefits-grid, .catalog-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .collection-card, .product-card {
+            position: relative;
+            overflow: hidden;
+            border-radius: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .collection-card:hover, .product-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+        }
+
+        .collection-card img, .product-card img {
+            width: 100%;
+            height: 400px;
+            object-fit: cover;
+        }
+
+        .card-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: linear-gradient(transparent, rgba(0,0,0,0.8));
+            color: white;
+            padding: 2rem;
+            transform: translateY(100%);
+            transition: transform 0.3s ease;
+        }
+
+        .collection-card:hover .card-overlay {
+            transform: translateY(0);
+        }
+
+        .card-link {
+            color: var(--gold);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .benefit-item {
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .benefit-item i {
+            font-size: 3rem;
+            color: var(--gold);
+            margin-bottom: 1rem;
+        }
+
+        .benefit-item h3 {
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+        }
+
+        .product-card h3 {
+            padding: 1rem;
+            font-family: 'Playfair Display', serif;
+        }
+
+        .price {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--gold);
+            padding: 0 1rem;
+        }
+
+        .add-to-cart {
+            width: 100%;
+            padding: 1rem;
+            background: var(--gold);
+            border: none;
+            color: var(--black);
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .add-to-cart:hover {
+            background: #c49a2f;
+        }
+
+        .view-details {
+            display: block;
+            padding: 1rem;
+            text-align: center;
+            color: var(--gold);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .view-details:hover {
+            color: #c49a2f;
+        }
+
+        /* Filters */
+        .filters {
+            position: fixed;
+            left: 0;
+            top: 80px;
+            width: 250px;
+            height: calc(100vh - 80px);
+            background: rgba(255,255,255,0.95);
+            padding: 2rem;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+            z-index: 500;
+            overflow-y: auto;
+        }
+
+        .filters h3 {
+            font-family: 'Playfair Display', serif;
+            margin-bottom: 1rem;
+            color: var(--black);
+        }
+
+        .filter-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .filter-group h4 {
+            font-family: 'Playfair Display', serif;
+            margin-bottom: 0.5rem;
+            color: var(--black);
+        }
+
+        .filter-group label {
+            display: block;
+            margin: 0.5rem 0;
+            cursor: pointer;
+        }
+
+        .filter-group input[type="range"] {
+            width: 100%;
+            margin: 0.5rem 0;
+        }
+
+        .apply-filters {
+            background: var(--gold);
+            border: none;
+            padding: 0.8rem 1.5rem;
+            color: var(--black);
+            cursor: pointer;
+            border-radius: 50px;
+            width: 100%;
+            font-weight: 600;
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--black);
+            color: white;
+            padding: 3rem 0 1rem;
+            margin-left: 0;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .footer-section h3, .footer-section h4 {
+            margin-bottom: 1rem;
+            color: var(--gold);
+        }
+
+        .footer-section ul {
+            list-style: none;
+        }
+
+        .footer-section ul li {
+            margin-bottom: 0.5rem;
+        }
+
+        .footer-section a {
+            color: white;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .footer-section a:hover {
+            color: var(--gold);
+        }
+
+        .social-links {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .social-links a {
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 2rem;
+            border-top: 1px solid var(--gold);
+            opacity: 0.8;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 10000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: var(--ice-white);
+            padding: 2rem;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 800px;
+            position: relative;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-image {
+            width: 100%;
+            max-width: 500px;
+            border-radius: 20px;
+            margin-bottom: 1rem;
+        }
+
+        .close {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            font-size: 2rem;
+            color: var(--black);
+            cursor: pointer;
+        }
+
+        .color-selector {
+            margin: 2rem 0;
+        }
+
+        .color-selector label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .color-selector select {
+            padding: 0.5rem;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+
+        .add-to-cart-large {
+            padding: 1.5rem 3rem;
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            background: var(--gold);
+            border: none;
+            color: var(--black);
+            cursor: pointer;
+            border-radius: 50px;
+            font-weight: 600;
+            transition: transform 0.3s ease;
+            width: 100%;
+        }
+
+        .add-to-cart-large:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(212, 175, 55, 0.4);
+        }
+
+        .product-description, .notes-section, .reviews {
+            margin-top: 2rem;
+        }
+
+        .notes-section h3 {
+            margin-bottom: 1rem;
+            color: var(--black);
+        }
+
+        .notes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .note-item {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .note-item i {
+            font-size: 1.5rem;
+            color: var(--gold);
+            margin-bottom: 0.5rem;
+        }
+
+        .reviews .review {
+            margin-bottom: 1.5rem;
+            padding: 1rem;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .stars {
+            color: var(--gold);
+            margin-top: 0.5rem;
+        }
+
+        /* Responsiveness */
+        @media (max-width: 768px) {
+            .hamburger {
+                display: flex;
+            }
+
+            .nav-menu {
+                position: fixed;
+                left: -100%;
+                top: 70px;
+                flex-direction: column;
+                background: white;
+                width: 100%;
+                text-align: center;
+                transition: 0.3s;
+                box-shadow: 0 10px 27px rgba(0,0,0,0.05);
+                padding: 2rem 0;
+            }
+
+            .nav-menu.active {
+                left: 0;
+            }
+
+            .hero-title {
+                font-size: 2.5rem;
+            }
+
+            .filters {
+                width: 100%;
+                position: relative;
+                height: auto;
+                padding: 1rem;
+            }
+
+            .catalog {
+                margin-left: 0;
+            }
+
+            .modal-content {
+                width: 95%;
+            }
+        }
+
+        /* Animations and Micro-interactions */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        section {
+            animation: fadeInUp 1s ease forwards;
+        }
+
+        /* Parallax */
+        .hero-bg {
+            will-change: transform;
+        }
+
+        /* Tooltips */
+        [data-tooltip] {
+            position: relative;
+        }
+
+        [data-tooltip]:hover::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--black);
+            color: white;
+            padding: 0.5rem;
+            border-radius: 5px;
+            white-space: nowrap;
+            z-index: 10;
+            margin-bottom: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Animation -->
+    <div id="loader" class="loader">
+        <div class="loader-content">
+            <i class="fas fa-gem"></i>
+            <p>Carregando Sua Beleza...</p>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="header">
+        <nav class="nav" id="nav">
+            <div class="nav-brand">
+                <a href="index.html">Cosméticos & Cia</a>
+            </div>
+            <ul class="nav-menu" id="nav-menu">
+                <li><a href="#home">Início</a></li>
+                <li><a href="#catalogo">Catálogo</a></li>
+                <li><a href="#sobre">Sobre</a></li>
+                <li><a href="#contato">Contato</a></li>
+            </ul>
+            <div class="hamburger" id="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <div class="hero-slider" id="hero-slider">
+            <div class="slide active">
+                <img src="https://via.placeholder.com/1920x1080?text=Vip+Girl+Vip" alt="Vip Girl Vip" class="hero-bg">
+                <div class="hero-overlay"></div>
+                <div class="hero-content">
+                    <h1 class="hero-title">Descubra Sua Beleza</h1>
+                    <p class="hero-subtitle">Eleve sua rotina com luxo e sofisticação.</p>
+                    <a href="#catalogo" class="cta-btn">Explorar Coleções</a>
+                </div>
+            </div>
+            <div class="slide">
+                <img src="https://via.placeholder.com/1920x1080?text=Fantastica" alt="Fantastica" class="hero-bg">
+                <div class="hero-overlay"></div>
+                <div class="hero-content">
+                    <h1 class="hero-title">Beleza Sem Limites</h1>
+                    <p class="hero-subtitle">Ingredientes puros para uma pele radiante.</p>
+                    <a href="#catalogo" class="cta-btn">Explorar Coleções</a>
+                </div>
+            </div>
+            <div class="slide">
+                <img src="https://via.placeholder.com/1920x1080?text=Douradinha" alt="Douradinha" class="hero-bg">
+                <div class="hero-overlay"></div>
+                <div class="hero-content">
+                    <h1 class="hero-title">Luxo Diário</h1>
+                    <p class="hero-subtitle">Sinta o poder da verdadeira elegância.</p>
+                    <a href="#catalogo" class="cta-btn">Explorar Coleções</a>
+                </div>
+            </div>
+        </div>
+        <div class="slider-dots" id="slider-dots"></div>
+    </section>
+
+    <!-- Coleções em Destaque -->
+    <section class="collections">
+        <div class="container">
+            <h2 class="section-title">Coleções em Destaque</h2>
+            <div class="collections-grid">
+                <div class="collection-card">
+                    <img src="https://via.placeholder.com/400x500?text=Vip+Girl+Vip" alt="Vip Girl Vip">
+                    <div class="card-overlay">
+                        <h3>Vip Girl Vip</h3>
+                        <p>Champagne Rose, Pimenta Rosa - Sofisticação para noites inesquecíveis.</p>
+                        <a href="#catalogo" class="card-link">Ver Mais</a>
+                    </div>
+                </div>
+                <div class="collection-card">
+                    <img src="https://via.placeholder.com/400x500?text=Fantastica" alt="Fantastica">
+                    <div class="card-overlay">
+                        <h3>Fantastica</h3>
+                        <p>Kiwi, Lichia Vermelha - Brilho natural durante o dia.</p>
+                        <a href="#catalogo" class="card-link">Ver Mais</a>
+                    </div>
+                </div>
+                <div class="collection-card">
+                    <img src="https://via.placeholder.com/400x500?text=Douradinha" alt="Douradinha">
+                    <div class="card-overlay">
+                        <h3>Douradinha</h3>
+                        <p>Blueberry, Morango Silvestre - Edições limitadas de luxo.</p>
+                        <a href="#catalogo" class="card-link">Ver Mais</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Benefícios da Marca -->
+    <section class="benefits">
+        <div class="container">
+            <h2 class="section-title">Por Que Escolher Cosméticos & Cia?</h2>
+            <div class="benefits-grid">
+                <div class="benefit-item">
+                    <i class="fas fa-leaf"></i>
+                    <h3>Ingredientes Naturais</h3>
+                    <p>Formulados com extratos puros para nutrir sua pele.</p>
+                </div>
+                <div class="benefit-item">
+                    <i class="fas fa-shield-alt"></i>
+                    <h3>Qualidade Premium</h3>
+                    <p>Testados dermatologicamente para resultados excepcionais.</p>
+                </div>
+                <div class="benefit-item">
+                    <i class="fas fa-heart"></i>
+                    <h3>Empoderamento</h3>
+                    <p>Cada produto celebra sua beleza única.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Catálogo de Produtos -->
+    <section class="catalog" id="catalogo">
+        <div class="container">
+            <h2 class="section-title">Catálogo de Produtos</h2>
+            <aside class="filters">
+                <h3>Filtros</h3>
+                <div class="filter-group">
+                    <h4>Categoria</h4>
+                    <label><input type="checkbox"> Perfumes Femininos</label>
+                    <label><input type="checkbox"> Perfumes Masculinos</label>
+                    <label><input type="checkbox"> Unissex</label>
+                </div>
+                <div class="filter-group">
+                    <h4>Preço</h4>
+                    <input type="range" min="0" max="500" value="250">
+                    <span>R$ 0 - R$ 500</span>
+                </div>
+                <div class="filter-group">
+                    <h4>Notas Principais</h4>
+                    <label><input type="checkbox"> Floral</label>
+                    <label><input type="checkbox"> Frutado</label>
+                    <label><input type="checkbox"> Oriental</label>
+                    <label><input type="checkbox"> Cítrico</label>
+                </div>
+                <button class="apply-filters">Aplicar Filtros</button>
+            </aside>
+            <div class="catalog-grid">
+                <div class="product-card">
+                    <img src="https://via.placeholder.com/300x400/ff69b4/000000?text=Vip+Girl+Vip" alt="Vip Girl Vip">
+                    <h3>Vip Girl Vip</h3>
+                    <p class="price">R$ 179,90</p>
+                    <a href="#produto-vip-girl-vip" class="view-details">Ver Detalhes</a>
+                </div>
+                <div class="product-card">
+                    <img src="https://via.placeholder.com/300x400/00bfff/ffffff?text=Fantastica" alt="Fantastica">
+                    <h3>Fantastica</h3>
+                    <p class="price">R$ 169,90</p>
+                    <a href="#produto-fantastica" class="view-details">Ver Detalhes</a>
+                </div>
+                <div class="product-card">
+                    <img src="https://via.placeholder.com/300x400/ffd700/000000?text=Douradinha" alt="Douradinha">
+                    <h3>Douradinha</h3>
+                    <p class="price">R$ 189,90</p>
+                    <a href="#produto-douradinha" class="view-details">Ver Detalhes</a>
+                </div>
+                <div class="product-card">
+                    <img src="https://via.placeholder.com/300x400/4169e1/ffffff?text=Cinderela" alt="Cinderela">
+                    <h3>Cinderela</h3>
+                    <p class="price">R$ 159,90</p>
+                    <a href="#produto-cinderela" class="view-details">Ver Detalhes</a>
+                </div>
+                <div class="product-card">
+                    <img src="https://via.placeholder.com/300x400/228b22/ffffff?text=Grecía" alt="Grecía">
+                    <h3>Grecía</h3>
+                    <p class="price">R$ 199,90</p>
+                    <a href="#produto-grecia" class="view-details">Ver Detalhes</a>
+                </div>
+                <div class="product-card">
+                    <img src="https://via.placeholder.com/300x400/ff1493/ffffff?text=VG+Sexy" alt="VG Sexy">
+                    <h3>VG Sexy</h3>
+                    <p class="price">R$ 219,90</p>
+                    <a href="#produto-vg-sexy" class="view-details">Ver Detalhes</a>
+                </div>
+                <div class="product-card">
+                    <img src="https://via.placeholder.com/300x400/9370db/ffffff?text=Madame+Vi" alt="Madame Vi">
+                    <h3>Madame Vi</h3>
+                    <p class="price">R$ 179,90</p>
+                    <a href="#produto-madame-vi" class="view-details">Ver Detalhes</a>
+                </div>
+                <div class="product-card">
+                    <img src="https://via.placeholder.com/300x400/4b0082/ffffff?text=Alem" alt="Alem">
+                    <h3>Alem</h3>
+                    <p class="price">R$ 209,90</p>
+                    <a href="#produto-alem" class="view-details">Ver Detalhes</a>
+                </div>
+                <div class="product-card">
+                    <img src="https://via.placeholder.com/300x400/daa520/000000?text=Famma" alt="Famma">
+                    <h3>Famma</h3>
+                    <p class="price">R$ 149,90</p>
+                    <a href="#produto-famma" class="view-details">Ver Detalhes</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sobre -->
+    <section class="about" id="sobre">
+        <div class="container">
+            <h2 class="section-title">Sobre Nós</h2>
+            <p>A Cosméticos & Cia é uma marca dedicada a transformar sua rotina de beleza com produtos premium que combinam luxo, qualidade e inovação. Nossos perfumes e cosméticos são cuidadosamente elaborados para realçar sua essência única.</p>
+        </div>
+    </section>
+
+    <!-- Contato -->
+    <section class="contact" id="contato">
+        <div class="container">
+            <h2 class="section-title">Contato</h2>
+            <p>Entre em contato conosco: <a href="mailto:contato@cosmeticosecia.com">contato@cosmeticosecia.com</a></p>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>Cosméticos & Cia</h3>
+                    <p>Beleza premium para sua confiança.</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Links Úteis</h4>
+                    <ul>
+                        <li><a href="#home">Início</a></li>
+                        <li><a href="#catalogo">Catálogo</a></li>
+                        <li><a href="#sobre">Sobre</a></li>
+                        <li><a href="#contato">Contato</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Siga-nos</h4>
+                    <div class="social-links">
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-facebook"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 Cosméticos & Cia. Todos os direitos reservados.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Product Detail Modals -->
+    <div id="produto-vip-girl-vip" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Vip Girl Vip</h2>
+            <img src="https://via.placeholder.com/500x600/ff69b4/000000?text=Vip+Girl+Vip" alt="Vip Girl Vip" class="modal-image">
+            <p class="price">R$ 179,90</p>
+            <div class="color-selector">
+                <label>Tamanho:</label>
+                <select>
+                    <option>17ml</option>
+                    <option>50ml</option>
+                    <option>100ml</option>
+                </select>
+            </div>
+            <button class="add-to-cart-large">Adicionar ao Carrinho</button>
+            <div class="product-description">
+                <h3>Descrição</h3>
+                <p>Um perfume sofisticado e luxuoso que captura a essência da feminilidade empoderada. Com notas vibrantes de champagne rose e pimenta rosa, este aroma é perfeito para mulheres que brilham em qualquer ocasião.</p>
+            </div>
+            <div class="notes-section">
+                <h3>Notas Olfativas</h3>
+                <div class="notes-grid">
+                    <div class="note-item">
+                        <i class="fas fa-leaf"></i>
+                        <h4>Notas de Saída</h4>
+                        <p>Champagne Rosé, Pimenta Rosada</p>
+                    </div>
+                    <div class="note-item">
+                        <i class="fas fa-heart"></i>
+                        <h4>Notas de Coração</h4>
+                        <p>Flor de Pêssego, Rosa</p>
+                    </div>
+                    <div class="note-item">
+                        <i class="fas fa-gem"></i>
+                        <h4>Notas de Fundo</h4>
+                        <p>Musk Branco, Notas Amadeiradas</p>
+                    </div>
+                </div>
+            </div>
+            <div class="reviews">
+                <h3>Avaliações</h3>
+                <div class="review">
+                    <p>"Um perfume incrível! Me sinto poderosa usando ele." - Ana L.</p>
+                    <div class="stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                </div>
+                <div class="review">
+                    <p>"A fixação é excelente e o aroma é único." - Carla M.</p>
+                    <div class="stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="produto-fantastica" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Fantastica</h2>
+            <img src="https://via.placeholder.com/500x600/00bfff/ffffff?text=Fantastica" alt="Fantastica" class="modal-image">
+            <p class="price">R$ 169,90</p>
+            <div class="color-selector">
+                <label>Tamanho:</label>
+                <select>
+                    <option>17ml</option>
+                    <option>50ml</option>
+                    <option>100ml</option>
+                </select>
+            </div>
+            <button class="add-to-cart-large">Adicionar ao Carrinho</button>
+            <div class="product-description">
+                <h3>Descrição</h3>
+                <p>Um perfume vibrante e refrescante que evoca a energia da natureza. Com notas de kiwi e lichia vermelha, ideal para quem busca um brilho natural e uma fragrância leve durante o dia.</p>
+            </div>
+            <div class="notes-section">
+                <h3>Notas Olfativas</h3>
+                <div class="notes-grid">
+                    <div class="note-item">
+                        <i class="fas fa-leaf"></i>
+                        <h4>Notas de Saída</h4>
+                        <p>Kiwi, Lichia Vermelha</p>
+                    </div>
+                    <div class="note-item">
+                        <i class="fas fa-heart"></i>
+                        <h4>Notas de Coração</h4>
+                        <p>Flor de Frésia, Pera</p>
+                    </div>
+                    <div class="note-item">
+                        <i class="fas fa-gem"></i>
+                        <h4>Notas
